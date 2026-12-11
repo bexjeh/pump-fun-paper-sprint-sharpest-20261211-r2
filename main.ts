@@ -121,13 +121,15 @@ function dipAndBounce(mint: string, price: number): boolean {
     }
   }
   if (peak <= 0 || peakSlot < 0) return false;
-  const ratio = price / peak;
-  if (ratio < DIP_FLOOR || ratio > DIP_CEILING) return false;
   let low = Infinity;
   for (const sample of sampleList) {
     if (sample.slot >= peakSlot && sample.price < low) low = sample.price;
   }
   if (low === Infinity || low <= 0) return false;
+  // The dip itself is measured peak-to-low: the low must sit 30-50% under
+  // the peak, and the current price must have climbed 8% back off that low.
+  const dipRatio = low / peak;
+  if (dipRatio < DIP_FLOOR || dipRatio > DIP_CEILING) return false;
   return price >= low * BOUNCE_FACTOR;
 }
 
