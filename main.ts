@@ -51,6 +51,7 @@ interface OpenTrade {
   entryPrice: number;
   entrySlot: number;
   bestPrice: number;
+  bestGain: number;
 }
 
 const samples = new Map<string, PriceSample[]>();
@@ -144,10 +145,13 @@ function syncOpenTrades(state: BotState, slot: number): void {
     const tokens = Number(holding.token_amount);
     const cost = Number(holding.cost_lamports);
     if (price === null || tokens <= 0 || cost <= 0) continue;
+    // Entry is the market price when the fill first showed up; the cost
+    // basis only sets the stake size, while exits read the price move.
     openTrades.set(mint, {
-      entryPrice: cost / tokens,
+      entryPrice: price,
       entrySlot: slot,
       bestPrice: price,
+      bestGain: 0,
     });
   }
   for (const mint of [...openTrades.keys()]) {
@@ -185,10 +189,12 @@ await runBot({
       const cost = Number(holding.cost_lamports);
       if (tokens <= 0 || cost <= 0) continue;
       if (price > trade.bestPrice) trade.bestPrice = price;
-      const value = tokens * price;
-      const gain = value / cost - 1;
-      const armed = trade.bestPrice >= trade.entryPrice * TRAIL_ARM_FACTOR;
-      const trailingFires = armed && price <= trade.bestPrice * TRAIL_DROP_FACTOR;
+      const gain = price / trade.entryPrice - 1;
+      if (gain > trade.bestGain) trade.bestGain = gain;
+      // The trailing exit reads the gain, not the price: once the best gain
+      // reaches +10%, giving back 12 points of that gain ends the trade.
+      const armed = trade.bestGain >= TRAIL_ARM_FACTOR - 1;
+      const trailingFires = armed && gain <= trade.bestGain - (1 - TRAIL_DROP_FACTOR);
       const heldTooLong = slot - trade.entrySlot >= MAX_HOLD_SLOTS;
       if (gain >= TAKE_PROFIT_GAIN || gain <= STOP_LOSS_GAIN || trailingFires || heldTooLong) {
         orders.push({
