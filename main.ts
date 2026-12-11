@@ -34,7 +34,7 @@ const STOP_LOSS_GAIN = -0.12;
 const TRAIL_ARM_FACTOR = 1.1;
 const TRAIL_DROP_FACTOR = 0.88;
 const MAX_HOLD_SLOTS = 1200;
-const COOLDOWN_SLOTS = 150;
+const COOLDOWN_SLOTS = 60;
 const SLIPPAGE_BPS = 10_000;
 
 interface PriceSample {
