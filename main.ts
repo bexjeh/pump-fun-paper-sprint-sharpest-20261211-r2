@@ -131,7 +131,7 @@ function dipAndBounce(mint: string, price: number): boolean {
   const dipRatio = low / peak;
   if (dipRatio < DIP_FLOOR || dipRatio > DIP_CEILING) return false;
   const ratio = price / peak;
-  if (ratio < DIP_FLOOR || ratio > 0.75) return false;
+  if (ratio < DIP_FLOOR || ratio > DIP_CEILING) return false;
   return price >= low * BOUNCE_FACTOR;
 }
 
