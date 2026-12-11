@@ -30,7 +30,7 @@ const BOUNCE_FACTOR = 1.08;
 const FLOW_WINDOW = 6;
 const FLOW_MIN_BUYS = 3;
 const TAKE_PROFIT_GAIN = 0.4;
-const STOP_LOSS_GAIN = -0.1;
+const STOP_LOSS_GAIN = -0.12;
 const TRAIL_ARM_FACTOR = 1.1;
 const TRAIL_DROP_FACTOR = 0.88;
 const MAX_HOLD_SLOTS = 800;
@@ -131,7 +131,7 @@ function dipAndBounce(mint: string, price: number): boolean {
   const dipRatio = low / peak;
   if (dipRatio < DIP_FLOOR || dipRatio > DIP_CEILING) return false;
   const ratio = price / peak;
-  if (ratio < DIP_FLOOR || ratio > DIP_CEILING) return false;
+  if (ratio < DIP_FLOOR || ratio > 0.75) return false;
   return price >= low * BOUNCE_FACTOR;
 }
 
