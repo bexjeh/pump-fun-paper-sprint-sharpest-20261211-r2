@@ -29,12 +29,12 @@ const DIP_CEILING = 0.7;
 const BOUNCE_FACTOR = 1.08;
 const FLOW_WINDOW = 6;
 const FLOW_MIN_BUYS = 3;
-const TAKE_PROFIT_GAIN = 0.3;
+const TAKE_PROFIT_GAIN = 0.4;
 const STOP_LOSS_GAIN = -0.12;
 const TRAIL_ARM_FACTOR = 1.1;
 const TRAIL_DROP_FACTOR = 0.88;
 const MAX_HOLD_SLOTS = 1200;
-const COOLDOWN_SLOTS = 300;
+const COOLDOWN_SLOTS = 150;
 const SLIPPAGE_BPS = 10_000;
 
 interface PriceSample {
